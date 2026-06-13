@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linked Data: A Web of Knowledge — Video Course</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59,130,246,0.15);
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --graph-node: #3b82f6;
+    --graph-edge: #1e3a5f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 80px 40px 60px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-graph {
+    position: absolute; inset: 0;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.1;
+    color: #fff;
+    max-width: 800px;
+    margin: 0 auto 8px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent2);
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 560px;
+    margin: 16px auto 36px;
+    line-height: 1.7;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .meta-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .meta-pill .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: calc(100vh - 280px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 28px 0;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 280px);
+    overflow-y: auto;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 24px 12px;
+  }
+
+  .week-group { margin-bottom: 8px; }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .week-header:hover { background: var(--surface); }
+
+  .week-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 1px 6px;
+    min-width: 32px;
+    text-align: center;
+  }
+
+  .week-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    flex: 1;
+  }
+
+  .week-chevron {
+    font-size: 10px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+
+  .week-group.open .week-chevron { transform: rotate(90deg); }
+
+  .lesson-list { display: none; }
+  .week-group.open .lesson-list { display: block; }
+
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 24px 8px 44px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .lesson-item:hover { background: var(--surface); }
+
+  .lesson-item.active {
+    background: var(--accent-glow);
+    border-left-color: var(--accent);
+  }
+
+  .lesson-item.active .lesson-title { color: var(--accent); }
+
+  .lesson-icon {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    position: relative;
+  }
+
+  .lesson-item.done .lesson-icon {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .lesson-title {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .lesson-dur {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* ── MAIN ── */
+  .main { padding: 0; }
+
+  /* ── VIDEO PLAYER ── */
+  .player-area {
+    background: #000;
+    aspect-ratio: 16/9;
+    max-height: 480px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .player-thumb {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0a1628 0%, #0f2040 50%, #071020 100%);
+  }
+
+  /* Animated graph background for player */
+  .player-graph-bg {
+    position: absolute; inset: 0;
+    opacity: 0.3;
+  }
+
+  .player-overlay {
+    position: absolute; inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .play-btn {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 40px rgba(59,130,246,0.6);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+
+  .play-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 60px rgba(59,130,246,0.8);
+  }
+
+  .play-btn svg { margin-left: 4px; }
+
+  .player-lesson-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #fff;
+    text-align: center;
+    max-width: 500px;
+    line-height: 1.3;
+  }
+
+  .player-week-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 4px;
+    padding: 3px 10px;
+    letter-spacing: 1px;
+  }
+
+  /* ── LESSON BODY ── */
+  .lesson-body { padding: 32px 40px; }
+
+  .lesson-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .lesson-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge-week {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 4px;
+    padding: 3px 10px;
+  }
+
+  .badge-type {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 3px 10px;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+
+  .lesson-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .lesson-intro {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    max-width: 680px;
+    margin-bottom: 32px;
+  }
+
+  /* ── TABS ── */
+  .content-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .tab-btn {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+
+  .tab-btn:hover { color: var(--text-dim); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── KEY CONCEPTS ── */
+  .concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .concept-card:hover { border-color: var(--accent); }
+
+  .concept-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .concept-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .concept-text {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #060d1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-lang {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .code-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .code-copy:hover { color: var(--accent); border-color: var(--accent); }
+
+  .code-block pre {
+    padding: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #7dd3fc;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+
+  .code-block pre .kw { color: #c084fc; }
+  .code-block pre .str { color: #86efac; }
+  .code-block pre .cm { color: #4b5563; font-style: italic; }
+  .code-block pre .iri { color: #fde68a; }
+  .code-block pre .pred { color: #fb923c; }
+
+  /* ── TRIPLE VISUALISER ── */
+  .triple-vis {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .triple-part {
+    flex: 1;
+    min-width: 120px;
+    padding: 16px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .triple-part + .triple-part::before {
+    content: '→';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+  }
+
+  .triple-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .triple-role.subject { color: var(--accent); }
+  .triple-role.predicate { color: var(--amber); }
+  .triple-role.object { color: var(--green); }
+
+  .triple-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* ── ACTIVITY ── */
+  .activity-card {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.08) 100%);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 24px 0;
+  }
+
+  .activity-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .activity-label::before {
+    content: '';
+    display: block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+  }
+
+  .activity-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .activity-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .progress-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    width: 25%;
+    transition: width 0.4s;
+  }
+
+  .progress-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  /* ── 5-STAR RATING ── */
+  .star-rating {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+
+  .star-level {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .stars { color: var(--amber); font-size: 13px; }
+  .star-desc { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+  .star-desc strong { display: block; color: var(--text); margin-bottom: 2px; font-size: 13px; }
+
+  /* ── SYLLABUS TABLE ── */
+  .syllabus-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .syllabus-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .syllabus-table td {
+    padding: 12px 16px;
+    color: var(--text-dim);
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+
+  .syllabus-table tr:hover td { background: var(--surface); }
+
+  .module-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border-radius: 3px;
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+
+  .tools-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .tool-tag {
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── YT EMBED ── */
+  .yt-embed-wrap {
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 24px 0;
+    aspect-ratio: 16/9;
+    background: #000;
+  }
+
+  .yt-embed-wrap iframe {
+    width: 100%; height: 100%;
+    border: none;
+    display: block;
+  }
+
+  /* ── SCROLLBAR ── */
+  .main::-webkit-scrollbar { width: 4px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* mobile */
+  @media (max-width: 780px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .hero { padding: 50px 20px 40px; }
+    .lesson-body { padding: 24px 20px; }
+    .progress-bar-wrap { padding: 12px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─────────────────────────── HERO ─────────────────────────── -->
+<header class="hero">
+  <svg class="hero-graph" viewBox="0 0 1200 260" xmlns="http://www.w3.org/2000/svg">
+    <!-- animated network graph decoration -->
+    <g stroke="#3b82f6" stroke-width="1" opacity="0.6">
+      <line x1="100" y1="60" x2="260" y2="120"/><line x1="260" y1="120" x2="420" y2="60"/><line x1="420" y1="60" x2="600" y2="140"/>
+      <line x1="600" y1="140" x2="760" y2="80"/><line x1="760" y1="80" x2="940" y2="160"/><line x1="940" y1="160" x2="1100" y2="80"/>
+      <line x1="260" y1="120" x2="600" y2="200"/><line x1="600" y1="200" x2="940" y2="160"/><line x1="420" y1="60" x2="760" y2="80"/>
+    </g>
+    <g fill="#3b82f6" opacity="0.7">
+      <circle cx="100" cy="60" r="5"/><circle cx="260" cy="120" r="8"/><circle cx="420" cy="60" r="5"/>
+      <circle cx="600" cy="140" r="10"/><circle cx="760" cy="80" r="6"/><circle cx="940" cy="160" r="7"/>
+      <circle cx="1100" cy="80" r="5"/><circle cx="600" cy="200" r="6"/>
+    </g>
+    <g fill="#06b6d4" opacity="0.5">
+      <circle cx="200" cy="200" r="4"/><circle cx="500" cy="40" r="4"/><circle cx="800" cy="220" r="4"/>
+    </g>
+  </svg>
+
+  <div class="hero-eyebrow">4-Week Video Course</div>
+  <h1>Linked Data: <em>A Web of Knowledge</em></h1>
+  <p class="hero-sub">From isolated databases to an interconnected Web of Data. Master RDF, SPARQL, ontologies, and real-world semantic web applications — no prior knowledge required.</p>
+
+  <div class="hero-meta">
+    <span class="meta-pill"><span class="dot"></span>4 Weeks · 16 Lessons</span>
+    <span class="meta-pill"><span class="dot" style="background:var(--accent2)"></span>~3 hrs total</span>
+    <span class="meta-pill"><span class="dot" style="background:var(--green)"></span>Beginner–Intermediate</span>
+    <span class="meta-pill"><span class="dot" style="background:var(--accent3)"></span>2 Hands-On Projects</span>
+  </div>
+</header>
+
+<!-- ─────────────────────────── LAYOUT ─────────────────────────── -->
+<div class="layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Course Content</div>
+
+    <!-- Week 1 -->
+    <div class="week-group open" id="wg1">
+      <div class="week-header" onclick="toggleWeek('wg1')">
+        <span class="week-num">W1</span>
+        <span class="week-title">Foundations of Linked Data</span>
+        <span class="week-chevron">▶</span>
+      </div>
+      <div class="lesson-list">
+        <div class="lesson-item active done" onclick="showLesson(0)">
+          <div class="lesson-icon">✓</div>
+          <span class="lesson-title">What Is Linked Data?</span>
+          <span class="lesson-dur">8 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(1)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Why Linked Data Matters</span>
+          <span class="lesson-dur">10 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(2)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">The Semantic Web Vision</span>
+          <span class="lesson-dur">7 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(3)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Knowledge Graphs & Real Examples</span>
+          <span class="lesson-dur">9 min</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 2 -->
+    <div class="week-group" id="wg2">
+      <div class="week-header" onclick="toggleWeek('wg2')">
+        <span class="week-num" style="color:var(--accent2); border-color:var(--accent2); background:rgba(6,182,212,0.1)">W2</span>
+        <span class="week-title">RDF — The Data Model</span>
+        <span class="week-chevron">▶</span>
+      </div>
+      <div class="lesson-list">
+        <div class="lesson-item" onclick="showLesson(4)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Introduction to RDF</span>
+          <span class="lesson-dur">11 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(5)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Triples, IRIs & Blank Nodes</span>
+          <span class="lesson-dur">9 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(6)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Serialization: Turtle, JSON-LD, RDF/XML</span>
+          <span class="lesson-dur">12 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(7)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">RDFS & OWL: Building Vocabularies</span>
+          <span class="lesson-dur">13 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(8)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Logical Inference & Reasoning</span>
+          <span class="lesson-dur">10 min</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 3 -->
+    <div class="week-group" id="wg3">
+      <div class="week-header" onclick="toggleWeek('wg3')">
+        <span class="week-num" style="color:var(--amber); border-color:var(--amber); background:rgba(245,158,11,0.1)">W3</span>
+        <span class="week-title">SPARQL — Querying Linked Data</span>
+        <span class="week-chevron">▶</span>
+      </div>
+      <div class="lesson-list">
+        <div class="lesson-item" onclick="showLesson(9)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">SPARQL Basics & Query Types</span>
+          <span class="lesson-dur">10 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(10)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Writing Your First Queries</span>
+          <span class="lesson-dur">12 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(11)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Advanced Patterns & Federation</span>
+          <span class="lesson-dur">14 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(12)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">🔬 Project: SPARQL on Apache Jena</span>
+          <span class="lesson-dur">20 min</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Week 4 -->
+    <div class="week-group" id="wg4">
+      <div class="week-header" onclick="toggleWeek('wg4')">
+        <span class="week-num" style="color:var(--green); border-color:var(--green); background:rgba(16,185,129,0.1)">W4</span>
+        <span class="week-title">Applications & Best Practices</span>
+        <span class="week-chevron">▶</span>
+      </div>
+      <div class="lesson-list">
+        <div class="lesson-item" onclick="showLesson(13)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Linked Data Tools & Browsers</span>
+          <span class="lesson-dur">9 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(14)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">Real-World Applications & Case Studies</span>
+          <span class="lesson-dur">11 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(15)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">5-Star Open Data & Future of the Web</span>
+          <span class="lesson-dur">8 min</span>
+        </div>
+        <div class="lesson-item" onclick="showLesson(16)">
+          <div class="lesson-icon">▷</div>
+          <span class="lesson-title">🚀 Final Project: Publish Your Dataset</span>
+          <span class="lesson-dur">25 min</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap">
+      <span class="progress-label">Progress</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-pct" id="progressPct">6% Complete</span>
+    </div>
+
+    <!-- Video Player -->
+    <div class="player-area" id="playerArea">
+      <svg class="player-graph-bg" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#3b82f6" stroke-width="1.5">
+          <line x1="50" y1="100" x2="200" y2="200"/><line x1="200" y1="200" x2="400" y2="120"/>
+          <line x1="400" y1="120" x2="600" y2="250"/><line x1="600" y1="250" x2="750" y2="150"/>
+          <line x1="200" y1="200" x2="400" y2="350"/><line x1="400" y1="350" x2="600" y2="250"/>
+          <line x1="400" y1="120" x2="400" y2="350"/>
+        </g>
+        <g fill="#3b82f6">
+          <circle cx="50" cy="100" r="8"/><circle cx="200" cy="200" r="12"/>
+          <circle cx="400" cy="120" r="10"/><circle cx="600" cy="250" r="12"/>
+          <circle cx="750" cy="150" r="8"/><circle cx="400" cy="350" r="10"/>
+        </g>
+        <g fill="#06b6d4">
+          <circle cx="300" cy="280" r="6"/><circle cx="500" cy="60" r="6"/><circle cx="650" cy="380" r="6"/>
+        </g>
+        <!-- Labels -->
+        <text x="44" y="88" fill="#7dd3fc" font-family="monospace" font-size="11">Person</text>
+        <text x="192" y="188" fill="#7dd3fc" font-family="monospace" font-size="11">Bob</text>
+        <text x="385" y="108" fill="#7dd3fc" font-family="monospace" font-size="11">Album</text>
+        <text x="575" y="240" fill="#7dd3fc" font-family="monospace" font-size="11">Event</text>
+        <text x="370" y="340" fill="#7dd3fc" font-family="monospace" font-size="11">Place</text>
+      </svg>
+
+      <div class="player-overlay">
+        <span class="player-week-tag" id="playerWeekTag">WEEK 1 · LESSON 1</span>
+        <div class="player-lesson-title" id="playerLessonTitle">What Is Linked Data?</div>
+        <button class="play-btn" onclick="openYouTube()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+            <polygon points="5,3 19,12 5,21"/>
+          </svg>
+        </button>
+        <span style="font-size:12px; color:var(--text-muted); font-family:'Space Mono',monospace;">Click to watch on YouTube</span>
+      </div>
+    </div>
+
+    <!-- Lesson Body -->
+    <div class="lesson-body">
+
+      <div class="lesson-nav">
+        <div class="lesson-badge">
+          <span class="badge-week" id="badgeWeek">Week 1</span>
+          <span class="badge-type">Foundations</span>
+        </div>
+        <div class="nav-btns">
+          <button class="nav-btn" onclick="prevLesson()">← Prev</button>
+          <button class="nav-btn" onclick="nextLesson()">Next →</button>
+        </div>
+      </div>
+
+      <h2 class="lesson-heading" id="lessonHeading">What Is Linked Data?</h2>
+      <p class="lesson-intro" id="lessonIntro">Linked Data is a method of publishing, sharing, and connecting data on the Web so that information from different sources can be understood and used together by both humans and computers. This lesson introduces the core concept and why it represents a paradigm shift from the current document-centric web.</p>
+
+      <!-- Tabs -->
+      <div class="content-tabs">
+        <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+        <button class="tab-btn" onclick="switchTab('keypoints')">Key Concepts</button>
+        <button class="tab-btn" onclick="switchTab('examples')">Code Examples</button>
+        <button class="tab-btn" onclick="switchTab('activity')">Activity</button>
+        <button class="tab-btn" onclick="switchTab('syllabus')">Full Syllabus</button>
+      </div>
+
+      <!-- OVERVIEW TAB -->
+      <div class="tab-panel active" id="tab-overview">
+        <p style="color:var(--text-dim); font-size:14px; line-height:1.8; margin-bottom:20px;">
+          The current web is a giant collection of <em>documents</em> linked by hyperlinks — humans read them, but machines struggle to understand the meaning inside. Linked Data transforms the web into a global database where pieces of information are connected through explicit, machine-readable relationships.
+        </p>
+        <p style="color:var(--text-dim); font-size:14px; line-height:1.8; margin-bottom:24px;">
+          Instead of just "reading" a page about a musician, a computer can understand: <em>this person is a musician → they were born in City X → they wrote Album Y → Album Y was released in 1997</em>. Each fact is a node; each relationship is an edge — forming a web of knowledge.
+        </p>
+
+        <div class="triple-vis">
+          <div class="triple-part">
+            <div class="triple-role subject">Subject</div>
+            <div class="triple-value">Sally</div>
+          </div>
+          <div class="triple-part">
+            <div class="triple-role predicate">Predicate</div>
+            <div class="triple-value">employed by</div>
+          </div>
+          <div class="triple-part">
+            <div class="triple-role object">Object</div>
+            <div class="triple-value">Target</div>
+          </div>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); font-family:'Space Mono',monospace; margin-top:8px;">↑ The RDF triple — the fundamental unit of Linked Data</p>
+
+        <div class="yt-embed-wrap" style="margin-top:28px">
+          <iframe src="https://www.youtube.com/embed/4x_xzT5eF5Q" title="Linked Data Introduction" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <!-- KEY CONCEPTS TAB -->
+      <div class="tab-panel" id="tab-keypoints">
+        <div class="concepts-grid">
+          <div class="concept-card">
+            <div class="concept-icon">🔗</div>
+            <div class="concept-label">Data Integration</div>
+            <div class="concept-text">Break down data silos by connecting isolated datasets from CRM, HR, and inventory systems without migrating to a single database.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon">🧠</div>
+            <div class="concept-label">Semantic Web</div>
+            <div class="concept-text">The foundational technology for the Semantic Web — where computers understand not just information, but the relationships between it.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon">🔍</div>
+            <div class="concept-label">Enhanced Search</div>
+            <div class="concept-text">Search a scientist and get publications, affiliations, research areas, and collaborators — context-aware results powered by entity graphs.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon">🕸️</div>
+            <div class="concept-label">Knowledge Graphs</div>
+            <div class="concept-text">Google's Knowledge Graph, Wikidata, DBpedia — all built on Linked Data principles, connecting people, places, events and concepts.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon">🤖</div>
+            <div class="concept-label">AI & Analytics</div>
+            <div class="concept-text">AI systems benefit from structured, interconnected data — enabling better reasoning, inference, and recommendation systems.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-icon">♻️</div>
+            <div class="concept-label">Data Reuse</div>
+            <div class="concept-text">Linking datasets encourages reuse, improves consistency, and contributes to higher overall data quality across organisations.</div>
+          </div>
+        </div>
+
+        <p style="font-size:13px; color:var(--text-muted); margin-top:8px; font-style:italic;">
+          "Linked Data is a way of publishing and connecting structured information on the web so that computers and humans can easily discover, combine, and reuse it."
+        </p>
+      </div>
+
+      <!-- CODE EXAMPLES TAB -->
+      <div class="tab-panel" id="tab-examples">
+        <p style="color:var(--text-dim); font-size:14px; line-height:1.8; margin-bottom:20px;">
+          Across the course you'll work with Turtle syntax (Week 2), SPARQL queries (Week 3), and real-world JSON-LD (Week 4). Here's a preview of each.
+        </p>
+
+        <h4 style="font-size:14px; color:var(--text-dim); margin-bottom:10px; font-weight:600;">Turtle RDF — Describing a Person</h4>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">TURTLE (.ttl)</span>
+            <button class="code-copy" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm"># Prefixes define shorthand for IRIs</span>
+<span class="kw">@prefix</span> <span class="iri">foaf:</span>  &lt;http://xmlns.com/foaf/0.1/&gt; .
+<span class="kw">@prefix</span> <span class="iri">ex:</span>    &lt;http://example.org/&gt; .
+<span class="kw">@prefix</span> <span class="iri">schema:</span> &lt;https://schema.org/&gt; .
+
+<span class="iri">ex:bob</span>
+    <span class="kw">a</span>                <span class="pred">foaf:Person</span> ;
+    <span class="pred">foaf:name</span>        <span class="str">"Bob Smith"</span> ;
+    <span class="pred">foaf:birthDate</span>   <span class="str">"1990-07-04"</span> ;
+    <span class="pred">foaf:knows</span>       <span class="iri">ex:alice</span> ;
+    <span class="pred">schema:worksFor</span>  <span class="iri">ex:target-corp</span> .</pre>
+        </div>
+
+        <h4 style="font-size:14px; color:var(--text-dim); margin:20px 0 10px; font-weight:600;">SPARQL — Query for Employees</h4>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">SPARQL</span>
+            <button class="code-copy" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="kw">PREFIX</span> <span class="iri">ex:</span>     &lt;http://example.org/&gt;
+<span class="kw">PREFIX</span> <span class="iri">foaf:</span>   &lt;http://xmlns.com/foaf/0.1/&gt;
+<span class="kw">PREFIX</span> <span class="iri">schema:</span> &lt;https://schema.org/&gt;
+
+<span class="kw">SELECT</span> ?person ?name ?org
+<span class="kw">WHERE</span> {
+    ?person  <span class="kw">a</span>                <span class="pred">foaf:Person</span> ;
+             <span class="pred">foaf:name</span>        ?name ;
+             <span class="pred">schema:worksFor</span>  ?org .
+    <span class="kw">FILTER</span>(?org = <span class="iri">ex:target-corp</span>)
+}
+<span class="kw">ORDER BY</span> ?name</pre>
+        </div>
+
+        <h4 style="font-size:14px; color:var(--text-dim); margin:20px 0 10px; font-weight:600;">JSON-LD — For Your Sports Website (hulako.co.uk)</h4>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JSON-LD</span>
+            <button class="code-copy" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre>{
+  <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+  <span class="str">"@type"</span>: <span class="str">"SportsEvent"</span>,
+  <span class="str">"name"</span>: <span class="str">"Arsenal vs Chelsea"</span>,
+  <span class="str">"startDate"</span>: <span class="str">"2025-12-26T15:00:00"</span>,
+  <span class="str">"location"</span>: {
+    <span class="str">"@type"</span>: <span class="str">"Place"</span>,
+    <span class="str">"name"</span>: <span class="str">"Emirates Stadium"</span>
+  },
+  <span class="str">"homeTeam"</span>: { <span class="str">"@type"</span>: <span class="str">"SportsTeam"</span>, <span class="str">"name"</span>: <span class="str">"Arsenal FC"</span> },
+  <span class="str">"awayTeam"</span>: { <span class="str">"@type"</span>: <span class="str">"SportsTeam"</span>, <span class="str">"name"</span>: <span class="str">"Chelsea FC"</span> }
+}</pre>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin-top:8px; font-family:'Space Mono',monospace;">Add this to match pages on hulako.co.uk for Google Knowledge Panel integration.</p>
+      </div>
+
+      <!-- ACTIVITY TAB -->
+      <div class="tab-panel" id="tab-activity">
+        <div class="activity-card">
+          <div class="activity-label">Week 3 Activity</div>
+          <div class="activity-title">Write and Execute 3 SPARQL Queries on a Local Triplestore</div>
+          <div class="activity-desc">Set up Apache Jena Fuseki locally and run real SPARQL queries against a sports dataset you build yourself. This bridges the theory from Weeks 1–2 into hands-on practice.</div>
+          <div class="steps-list">
+            <div class="step-item"><span class="step-num">1</span>Download Apache Jena Fuseki and start the server with a sample Turtle file.</div>
+            <div class="step-item"><span class="step-num">2</span>Load a dataset of 5–10 football players (or cyclists/tennis players) formatted in Turtle.</div>
+            <div class="step-item"><span class="step-num">3</span>Write a SELECT query to find all players from a specific country.</div>
+            <div class="step-item"><span class="step-num">4</span>Write a FILTER query to return players with more than X goals.</div>
+            <div class="step-item"><span class="step-num">5</span>Use CONSTRUCT to generate a new subgraph linking players to their clubs.</div>
+          </div>
+        </div>
+
+        <div class="activity-card" style="background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(6,182,212,0.08) 100%); border-color: rgba(16,185,129,0.25);">
+          <div class="activity-label" style="color:var(--green)">Week 4 Final Project</div>
+          <div class="activity-title">Publish a Small Linked Data Dataset and Query It Remotely</div>
+          <div class="activity-desc">Apply everything you've learned by publishing a real Linked Data set connected to external knowledge bases like DBpedia and Wikidata — earning full 5-star Open Data status.</div>
+          <div class="steps-list">
+            <div class="step-item"><span class="step-num" style="color:var(--green); border-color:var(--green); background:rgba(16,185,129,0.1)">1</span>Create a Turtle dataset for your sports domain (players, clubs, results).</div>
+            <div class="step-item"><span class="step-num" style="color:var(--green); border-color:var(--green); background:rgba(16,185,129,0.1)">2</span>Load into Apache Jena Fuseki or Ontotext GraphDB (cloud).</div>
+            <div class="step-item"><span class="step-num" style="color:var(--green); border-color:var(--green); background:rgba(16,185,129,0.1)">3</span>Write 3 SPARQL queries demonstrating SELECT, FILTER, and CONSTRUCT.</div>
+            <div class="step-item"><span class="step-num" style="color:var(--green); border-color:var(--green); background:rgba(16,185,129,0.1)">4</span>Link your entities to DBpedia/Wikidata URIs for 5-Star status.</div>
+            <div class="step-item"><span class="step-num" style="color:var(--green); border-color:var(--green); background:rgba(16,185,129,0.1)">5</span>Host on GitHub and add JSON-LD markup to your hulako.co.uk match pages.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px">
+          <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:12px">Tools You'll Use</div>
+          <div class="tools-list">
+            <span class="tool-tag">Apache Jena Fuseki</span>
+            <span class="tool-tag">RDFLib (Python)</span>
+            <span class="tool-tag">Protégé</span>
+            <span class="tool-tag">Wikidata SPARQL</span>
+            <span class="tool-tag">DBpedia</span>
+            <span class="tool-tag">schema.org</span>
+            <span class="tool-tag">JSON-LD Playground</span>
+            <span class="tool-tag">SHACL Validator</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SYLLABUS TAB -->
+      <div class="tab-panel" id="tab-syllabus">
+        <p style="font-size:14px; color:var(--text-dim); line-height:1.7; margin-bottom:24px;">
+          A complete 4-week structure with 16 lessons (~3 hours of video) plus 2 hands-on projects. Designed for complete beginners — no prior Semantic Web knowledge required.
+        </p>
+
+        <table class="syllabus-table">
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Lesson</th>
+              <th>Duration</th>
+              <th>Format</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="module-tag">W1.1</span></td>
+              <td>What Is Linked Data?</td>
+              <td style="font-family:monospace; font-size:12px; white-space:nowrap">8 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Concept + Analogy</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W1.2</span></td>
+              <td>Why Linked Data Matters — 5 Core Benefits</td>
+              <td style="font-family:monospace; font-size:12px">10 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Lecture + Diagrams</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W1.3</span></td>
+              <td>The Semantic Web Vision</td>
+              <td style="font-family:monospace; font-size:12px">7 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Concept</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W1.4</span></td>
+              <td>Knowledge Graphs: Google, Wikidata, DBpedia</td>
+              <td style="font-family:monospace; font-size:12px">9 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Case Study</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W2.1</span></td>
+              <td>Introduction to RDF</td>
+              <td style="font-family:monospace; font-size:12px">11 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Lecture + Demo</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W2.2</span></td>
+              <td>Triples, IRIs, Literals & Blank Nodes</td>
+              <td style="font-family:monospace; font-size:12px">9 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Coding</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W2.3</span></td>
+              <td>Serialization: Turtle, JSON-LD, RDF/XML</td>
+              <td style="font-family:monospace; font-size:12px">12 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Hands-On</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W2.4</span></td>
+              <td>RDFS & OWL: Vocabularies & Ontologies</td>
+              <td style="font-family:monospace; font-size:12px">13 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Lecture + Code</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W2.5</span></td>
+              <td>Logical Inference & Reasoning with RDFS</td>
+              <td style="font-family:monospace; font-size:12px">10 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Concept + Demo</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W3.1</span></td>
+              <td>SPARQL Basics & Query Types</td>
+              <td style="font-family:monospace; font-size:12px">10 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Lecture</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W3.2</span></td>
+              <td>Writing Simple Queries: SELECT, FILTER</td>
+              <td style="font-family:monospace; font-size:12px">12 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Coding</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W3.3</span></td>
+              <td>Advanced Patterns: JOINs, CONSTRUCT, SERVICE</td>
+              <td style="font-family:monospace; font-size:12px">14 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Coding</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W3.P</span></td>
+              <td>🔬 Project: SPARQL Queries on Apache Jena Fuseki</td>
+              <td style="font-family:monospace; font-size:12px">20 min</td>
+              <td style="color:var(--accent3); font-size:12px">Project</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W4.1</span></td>
+              <td>Linked Data Tools: Browsers, Triplestores, Editors</td>
+              <td style="font-family:monospace; font-size:12px">9 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Overview</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W4.2</span></td>
+              <td>Real-World Applications: BBC, National Archives, Google</td>
+              <td style="font-family:monospace; font-size:12px">11 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Case Studies</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W4.3</span></td>
+              <td>5-Star Open Data & The Future Web</td>
+              <td style="font-family:monospace; font-size:12px">8 min</td>
+              <td style="color:var(--text-muted); font-size:12px">Lecture</td>
+            </tr>
+            <tr>
+              <td><span class="module-tag">W4.P</span></td>
+              <td>🚀 Final Project: Publish & Link Your Dataset</td>
+              <td style="font-family:monospace; font-size:12px">25 min</td>
+              <td style="color:var(--green); font-size:12px">Final Project</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 5-Star Model -->
+        <div style="margin-top:32px">
+          <div style="font-family:'Space Mono',monospace; font-size:11px; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:16px">Tim Berners-Lee's 5-Star Open Data Model (Week 4)</div>
+          <div class="star-rating">
+            <div class="star-level"><span class="stars">★</span><div class="star-desc"><strong>Available online</strong>Any format, open licence (e.g. scanned PDF)</div></div>
+            <div class="star-level"><span class="stars">★★</span><div class="star-desc"><strong>Structured data</strong>Machine-readable (e.g. Excel)</div></div>
+            <div class="star-level"><span class="stars">★★★</span><div class="star-desc"><strong>Open format</strong>Non-proprietary (e.g. CSV)</div></div>
+            <div class="star-level"><span class="stars">★★★★</span><div class="star-desc"><strong>Use URIs</strong>Identify things with web URIs</div></div>
+            <div class="star-level"><span class="stars">★★★★★</span><div class="star-desc"><strong>Link your data</strong>Link to other people's data</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /lesson-body -->
+  </main>
+</div>
+
+<script>
+  const lessons = [
+    { week: 1, title: "What Is Linked Data?", tag: "WEEK 1 · LESSON 1", badge: "Week 1", badgeType: "Foundations", intro: "Linked Data is a method of publishing, sharing, and connecting data on the Web so that information from different sources can be understood and used together. This lesson introduces the core concept and why it represents a paradigm shift from the current document-centric web." },
+    { week: 1, title: "Why Linked Data Matters", tag: "WEEK 1 · LESSON 2", badge: "Week 1", badgeType: "Foundations", intro: "Five core benefits of Linked Data — from breaking down data silos and powering the Semantic Web to enabling knowledge graphs, improving AI capabilities, and facilitating government open data initiatives." },
+    { week: 1, title: "The Semantic Web Vision", tag: "WEEK 1 · LESSON 3", badge: "Week 1", badgeType: "Foundations", intro: "Tim Berners-Lee's original vision for a machine-readable web — how Linked Data extends the document web into a Web of Data where computers understand meaning, not just structure." },
+    { week: 1, title: "Knowledge Graphs & Real Examples", tag: "WEEK 1 · LESSON 4", badge: "Week 1", badgeType: "Foundations", intro: "Real-world knowledge graphs in action: Google's Knowledge Graph, Wikidata, DBpedia, and enterprise examples. How interconnected entity networks power modern search and AI applications." },
+    { week: 2, title: "Introduction to RDF", tag: "WEEK 2 · LESSON 1", badge: "Week 2", badgeType: "RDF Data Model", intro: "Resource Description Framework — the W3C standard for representing information on the Web. RDF models data as a directed, labelled graph using simple Subject–Predicate–Object statements called triples." },
+    { week: 2, title: "Triples, IRIs & Blank Nodes", tag: "WEEK 2 · LESSON 2", badge: "Week 2", badgeType: "RDF Data Model", intro: "The building blocks of RDF: subjects and objects are nodes; predicates are edges. IRIs (Internationalized Resource Identifiers) uniquely identify resources. Literals and blank nodes complete the model." },
+    { week: 2, title: "Serialization: Turtle, JSON-LD, RDF/XML", tag: "WEEK 2 · LESSON 3", badge: "Week 2", badgeType: "RDF Data Model", intro: "RDF is an abstract model with multiple concrete syntaxes. Turtle is human-readable and compact. JSON-LD is perfect for web developers. RDF/XML was the original format. N-Triples for line-based processing." },
+    { week: 2, title: "RDFS & OWL: Building Vocabularies", tag: "WEEK 2 · LESSON 4", badge: "Week 2", badgeType: "RDF Data Model", intro: "RDF Schema adds vocabulary for classes, properties, and hierarchies. OWL provides more expressive ontology modelling. Reusable vocabularies: FOAF, Dublin Core, schema.org, SKOS — the building blocks of shared semantics." },
+    { week: 2, title: "Logical Inference & Reasoning", tag: "WEEK 2 · LESSON 5", badge: "Week 2", badgeType: "RDF Data Model", intro: "RDFS defines entailment rules that allow a reasoner to derive new triples from existing ones. Type inheritance via subClassOf, property hierarchies, domain and range inference — semantic processing in practice." },
+    { week: 3, title: "SPARQL Basics & Query Types", tag: "WEEK 3 · LESSON 1", badge: "Week 3", badgeType: "SPARQL Querying", intro: "SPARQL is to RDF graphs what SQL is to relational databases. Graph pattern matching, variables, endpoints — and the four query types: SELECT, CONSTRUCT, ASK, and DESCRIBE." },
+    { week: 3, title: "Writing Your First Queries", tag: "WEEK 3 · LESSON 2", badge: "Week 3", badgeType: "SPARQL Querying", intro: "From basic SELECT queries to FILTER conditions and OPTIONAL patterns. Setting up Apache Jena Fuseki locally and running your first queries against a real dataset." },
+    { week: 3, title: "Advanced Patterns & Federation", tag: "WEEK 3 · LESSON 3", badge: "Week 3", badgeType: "SPARQL Querying", intro: "JOIN operations, the SERVICE keyword for querying remote endpoints, CONSTRUCT for generating derived datasets, and UNION for combining results. Query federation across Wikidata and DBpedia." },
+    { week: 3, title: "🔬 Project: SPARQL on Apache Jena", tag: "WEEK 3 · PROJECT", badge: "Week 3", badgeType: "Hands-On Project", intro: "Build a sports Turtle dataset, load it into Apache Jena Fuseki, and write 3 SPARQL queries demonstrating SELECT, FILTER, and CONSTRUCT. Link your data to external sources for federation practice." },
+    { week: 4, title: "Linked Data Tools & Browsers", tag: "WEEK 4 · LESSON 1", badge: "Week 4", badgeType: "Applications", intro: "Navigate the Linked Data tooling ecosystem: Linked Data browsers (Disco, Marbles, ODE), triplestores (Jena, GraphDB, Stardog), validation tools (SHACL), and ontology editors (Protégé)." },
+    { week: 4, title: "Real-World Applications & Case Studies", tag: "WEEK 4 · LESSON 2", badge: "Week 4", badgeType: "Applications", intro: "How BBC Sport, The National Archives, the European Data Portal, and Google's Knowledge Graph apply Linked Data principles at scale — and how you can apply the same patterns to your own sports platform." },
+    { week: 4, title: "5-Star Open Data & Future of the Web", tag: "WEEK 4 · LESSON 3", badge: "Week 4", badgeType: "Applications", intro: "Tim Berners-Lee's 5-Star deployment scheme, the shift from Web 2.0 to the Web of Data, and next steps: Knowledge Graphs, Data Mesh, Multimodal AI, and where your Linked Data skills take you next." },
+    { week: 4, title: "🚀 Final Project: Publish Your Dataset", tag: "WEEK 4 · PROJECT", badge: "Week 4", badgeType: "Final Project", intro: "Publish a real Linked Data dataset connecting your sports domain to external knowledge bases. Add JSON-LD to hulako.co.uk match pages, link entities to DBpedia/Wikidata, and share your SPARQL endpoint." }
+  ];
+
+  let currentLesson = 0;
+
+  function showLesson(idx) {
+    currentLesson = idx;
+    const l = lessons[idx];
+    document.getElementById('playerWeekTag').textContent = l.tag;
+    document.getElementById('playerLessonTitle').textContent = l.title;
+    document.getElementById('lessonHeading').textContent = l.title;
+    document.getElementById('lessonIntro').textContent = l.intro;
+    document.getElementById('badgeWeek').textContent = l.badge;
+    document.querySelector('.badge-type').textContent = l.badgeType;
+
+    // Mark active in sidebar
+    document.querySelectorAll('.lesson-item').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+    });
+
+    // Update progress
+    const pct = Math.round(((idx + 1) / lessons.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '% Complete';
+  }
+
+  function nextLesson() {
+    if (currentLesson < lessons.length - 1) showLesson(currentLesson + 1);
+  }
+
+  function prevLesson() {
+    if (currentLesson > 0) showLesson(currentLesson - 1);
+  }
+
+  function toggleWeek(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      const tabs = ['overview','keypoints','examples','activity','syllabus'];
+      b.classList.toggle('active', tabs[i] === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'tab-' + name);
+    });
+  }
+
+  function openYouTube() {
+    window.open('https://www.youtube.com/watch?v=4x_xzT5eF5Q', '_blank');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = 'copy', 1500);
+    });
+  }
+</script>
+</body>
+</html>
